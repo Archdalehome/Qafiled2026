@@ -423,7 +423,11 @@ function checkFacts() {
       if (m[1] !== '2015') problems.push(`${rel(h)} Organization.foundingDate = ${m[1]}，与 facts 的 2015 不一致`);
     }
     for (const m of text.matchAll(/"areaServed"\s*:\s*\[([^\]]*)\]/g)) {
-      if (!/中国大陆/.test(m[1]) || !/东南亚/.test(m[1])) problems.push(`${rel(h)} areaServed 与 facts 的「中国大陆/东南亚」不一致：${m[1].replace(/\s+/g, '')}`);
+      // 中文页用「中国大陆/东南亚」，英文页（index-en）用英文等价名，两者都算与 facts 一致
+      const served = m[1].replace(/\s+/g, '').toLowerCase();
+      const hasCN = served.includes('中国大陆') || served.includes('chinamainland');
+      const hasSEA = served.includes('东南亚') || served.includes('southeastasia');
+      if (!hasCN || !hasSEA) problems.push(`${rel(h)} areaServed 与 facts 的「中国大陆/东南亚」不一致：${m[1].replace(/\s+/g, '')}`);
     }
   }
 

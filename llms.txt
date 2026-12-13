@@ -28,3 +28,4 @@
 
 ## 其他
 - [事实页](https://www.qafield.com/facts): 可被引用的公司事实清单
+- [英文首页](https://www.qafield.com/index-en): 面向海外买家的英文页面，介绍产品开发、采购代理与质量检验服务
