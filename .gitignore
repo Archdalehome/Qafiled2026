@@ -1,0 +1,10 @@
+# 仓库即部署产物：仓库里的一切都会被 Cloudflare Pages 公开成 URL
+# （例如 docs/xxx.md 会变成 https://www.qafield.com/docs/xxx.md）。
+# 内部体检报告、排期、待办不入库，留在本地工作区。
+docs/
+
+# 依赖与系统文件
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
