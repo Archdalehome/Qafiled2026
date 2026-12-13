@@ -5,20 +5,26 @@
  * 用法：
  *   node scripts/check-seo.mjs          只检查，发现问题 exit 1
  *   node scripts/check-seo.mjs --fix    顺带把 sitemap.xml 的 lastmod 按 git 重算
+ *   node scripts/check-seo.mjs --remote 额外实测线上（sitemap 各条、docs 必须 404、旧地址 301）
  *   node scripts/check-seo.mjs --quiet  只输出问题
  *
  * 约定：
  *   - lastmod = 该页最后一次 git 提交日期；工作区有未提交改动时按今天算（提交前跑 --fix 即为准）。
+ *   - 改正文的提交：可见「更新」、dateModified、lastmod 必须同一次提交一起动；
+ *     只动 JSON-LD / og 的提交：只动 lastmod。
  *   - 退出码 1 表示存在 FAIL 项，CI 或提交前钩子可直接用。
  *
  * 检查项：
- *   1 链接完整性   站内 href/src、CSS url()、sitemap URL、llms URL、页内锚点
- *   2 结构化数据   JSON-LD 可解析、必填字段、图片/logo/url 绝对且真实存在、图片尺寸
- *   3 页面元信息   title/description 唯一性与长度、canonical 自指唯一
- *   4 sitemap      lastmod 与 git 一致（可 --fix）
- *   5 抓取配置     robots.txt / _redirects / 404.html 与实际目录一致
- *   6 事实一致性   facts 页与各页、llms.txt 的年份/区域/服务数/应用数/资料数
- *   7 性能粗查    页面体积、背景图、图片宽高与懒加载、第三方脚本
+ *   1  链接完整性   站内 href/src、CSS url()、sitemap URL、llms URL、页内锚点
+ *   2  结构化数据   JSON-LD 可解析、必填字段、图片/logo/url 绝对且真实存在、图片尺寸
+ *   3  页面元信息   title/description 唯一性与长度、canonical 自指唯一
+ *   4  sitemap      lastmod 与 git 一致（可 --fix）
+ *   5  抓取配置     robots.txt / _redirects / 404.html 与实际目录一致
+ *   6  事实一致性   facts 页与各页、llms.txt 的年份/区域/服务数/应用数/资料数
+ *   7  性能粗查     页面体积、背景图、图片宽高与懒加载、第三方脚本
+ *   8  Article 一致 可见「发布/更新」<time> 与 JSON-LD 逐一一致；og:image = image；image 在正文出现
+ *   9  作废地址     sitemap/llms 不得含作废 URL；_redirects 必须在预期清单内
+ *   10 线上实测     --remote：sitemap 各条 200、docs 必须 404、两条旧地址 301 到新地址
  */
 
 import fs from 'node:fs';
@@ -471,16 +477,199 @@ function checkPerf() {
   if (!warns.length) pass('性能：未发现明显重资源');
 }
 
+/* ---------- 8. Article 三处一致性（可见时间 / og:image / 正文配图） ---------- */
+function checkArticleConsistency() {
+  const problems = [];
+  let pages = 0;
+  for (const h of HTMLS) {
+    const name = rel(h);
+    const text = read(h);
+    const article = [...text.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+      .map((m) => { try { return JSON.parse(m[1]); } catch { return null; } })
+      .flatMap((d) => (d ? d['@graph'] || [d] : []))
+      .find((x) => x && x['@type'] === 'Article');
+    if (!article) continue;
+    pages++;
+
+    // 8.1 可见 <time> 顺序与取值必须等于 datePublished / dateModified
+    const metaHtml = (/<p class="article-meta">([\s\S]*?)<\/p>/.exec(text) || [, ''])[1];
+    const times = [...metaHtml.matchAll(/<time datetime="([^"]*)">([^<]*)<\/time>/g)].map((m) => ({ dt: m[1].trim(), text: m[2].trim() }));
+    if (times.length !== 2) {
+      problems.push(`${name} article-meta 应有 2 个 <time>（发布/更新），实际 ${times.length} 个`);
+    } else {
+      if (times[0].dt !== article.datePublished) problems.push(`${name} 可见「发布」${times[0].dt} ≠ JSON-LD datePublished ${article.datePublished}`);
+      if (times[1].dt !== article.dateModified) problems.push(`${name} 可见「更新」${times[1].dt} ≠ JSON-LD dateModified ${article.dateModified}`);
+      if (times[0].text !== article.datePublished) problems.push(`${name} 「发布」显示文字 ${times[0].text} 与 datetime 不一致`);
+      if (times[1].text !== article.dateModified) problems.push(`${name} 「更新」显示文字 ${times[1].text} 与 datetime 不一致`);
+    }
+
+    // 8.2 og:image 必须等于 Article.image
+    const ogImage = (text.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/i) || [, ''])[1].trim();
+    const ldImage = typeof article.image === 'string' ? article.image : (article.image && article.image.url) || '';
+    if (!ogImage) problems.push(`${name} 缺 og:image（Article 页必须有）`);
+    else if (ogImage !== ldImage) problems.push(`${name} og:image 与 Article.image 不一致：og=${ogImage} image=${ldImage}`);
+
+    // 8.3 Article.image 必须在该页正文 <img> 中真实出现过
+    const bodyImgs = [...text.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi)].map((m) => m[1].trim());
+    const sameImg = bodyImgs.some((src) => src === ldImage || src.replace(/^https?:\/\/[^/]+/i, '') === ldImage.replace(/^https?:\/\/[^/]+/i, ''));
+    if (!sameImg) problems.push(`${name} Article.image 未在本页正文 <img> 中出现：${ldImage}`);
+  }
+  problems.forEach(fail);
+  if (!problems.length) pass(`Article 一致性：${pages} 篇的可见「发布/更新」与 JSON-LD 逐一吻合，og:image = image 且配图均在正文出现`);
+}
+
+/* ---------- 9. 作废地址与跳转清单 ---------- */
+const RETIRED_PATHS = [
+  '/app/Qafiled_App', '/app/Qafiled_App.html',
+  '/blog', '/blog/', '/blog.html',
+  '/index_cn', '/index_cn.html', '/services_cn', '/services_cn.html',
+  '/apps_cn', '/apps_cn.html', '/blog_cn', '/blog_cn.html',
+  '/app-cn', '/services-cn', '/blog-cn',
+];
+const EXPECTED_REDIRECTS = new Set([
+  '/index_cn.html -> / 301',
+  '/index_cn -> / 301',
+  '/services_cn.html -> /services 301',
+  '/services_cn -> /services 301',
+  '/apps_cn.html -> /apps 301',
+  '/apps_cn -> /apps 301',
+  '/blog_cn.html -> /tech 301',
+  '/blog_cn -> /tech 301',
+  '/blog -> /tech 301',
+  '/blog.html -> /tech 301',
+  '/blog/ -> /tech 301',
+  '/app-cn/* -> /app/:splat 301',
+  '/services-cn/* -> /services/:splat 301',
+  '/blog-cn/* -> /tech/:splat 301',
+  '/index.html -> / 301',
+  '/services.html -> /services 301',
+  '/apps.html -> /apps 301',
+  '/app/Qafiled_App.html -> /app/Qafield_App 301',
+  '/app/Qafiled_App -> /app/Qafield_App 301',
+]);
+function isRetired(u) {
+  const p = u.replace(/^https?:\/\/[^/]+/i, '').split('#')[0].split('?')[0] || '/';
+  return RETIRED_PATHS.some((r) => p === r || p === r + '/' || p.startsWith(r + '/'));
+}
+function checkRetired() {
+  const problems = [];
+  // sitemap 不得出现作废旧 URL
+  for (const m of read(path.join(ROOT, 'sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    if (isRetired(m[1].trim())) problems.push(`sitemap.xml 出现作废旧 URL：${m[1].trim()}`);
+  }
+  // llms 不得出现作废旧 URL
+  for (const f of ['llms.txt', 'llms-full.txt']) {
+    if (!fs.existsSync(path.join(ROOT, f))) continue;
+    for (const m of read(path.join(ROOT, f)).matchAll(/https?:\/\/[^\s)\]"'<>]+/g)) {
+      if (isRetired(m[0])) problems.push(`${f} 出现作废旧 URL：${m[0]}`);
+    }
+  }
+  // _redirects 必须在预期清单内，且一一对应
+  const rp = path.join(ROOT, '_redirects');
+  const actual = new Set();
+  read(rp).split(/\r?\n/).forEach((line, i) => {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) return;
+    const [from, to, code] = t.split(/\s+/);
+    if (!from || !to || !code) { problems.push(`_redirects 第 ${i + 1} 行格式不完整：${t}`); return; }
+    if (!/^30[1278]$/.test(code)) problems.push(`_redirects 第 ${i + 1} 行状态码 ${code} 不在 301/302/307/308：${t}`);
+    actual.add(`${from} -> ${to} ${code}`);
+  });
+  for (const r of actual) if (!EXPECTED_REDIRECTS.has(r)) problems.push(`_redirects 出现清单外规则：${r}（如属新增，请同步更新脚本里的预期清单）`);
+  for (const r of EXPECTED_REDIRECTS) if (!actual.has(r)) problems.push(`_redirects 缺少预期规则：${r}`);
+
+  problems.forEach(fail);
+  if (!problems.length) pass(`作废地址与跳转：sitemap/llms 无作废旧 URL，_redirects ${EXPECTED_REDIRECTS.size} 条全部在预期清单内`);
+}
+
+/* ---------- 10. --remote 线上实测 ---------- */
+const REMOTE_BASE = 'https://www.qafield.com';
+async function head(url, method = 'GET') {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const r = await fetch(url, { method, redirect: 'manual', signal: ctrl.signal, headers: { 'user-agent': 'qafield-check-seo/2' } });
+    return { status: r.status, location: r.headers.get('location'), body: method === 'GET' && r.status === 200 ? await r.text() : '' };
+  } catch (e) {
+    return { status: 0, error: e.cause?.code || e.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function follow(url) {
+  let cur = url;
+  const chain = [];
+  for (let i = 0; i < 5; i++) {
+    const r = await head(cur, 'HEAD');
+    const got = r.status === 405 || r.error ? await head(cur, 'GET') : r;
+    chain.push({ url: cur, status: got.status, location: got.location });
+    if (got.status >= 300 && got.status < 400 && got.location) {
+      cur = new URL(got.location, cur).toString();
+      continue;
+    }
+    return { chain, final: cur, status: got.status };
+  }
+  return { chain, final: cur, status: 0, loop: true };
+}
+async function checkRemote() {
+  const problems = [];
+  const ok = [];
+  const sm = await head(`${REMOTE_BASE}/sitemap.xml`, 'GET');
+  if (sm.status !== 200) problems.push(`线上 sitemap.xml 返回 ${sm.status || sm.error}`);
+  const locs = sm.body ? [...sm.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()) : [];
+  if (locs.length) {
+    if (!locs.includes(`${REMOTE_BASE}/app/Qafield_App`)) problems.push('线上 sitemap 的 loc 里没有 /app/Qafield_App（可能尚未部署）');
+    if (locs.some((l) => isRetired(l))) problems.push('线上 sitemap 仍含作废旧 URL');
+    let bad = 0;
+    for (const l of locs) {
+      const r = await follow(l);
+      if (r.status !== 200) { bad++; problems.push(`线上 sitemap 条目状态 ${r.status}：${l}`); }
+    }
+    if (!bad) ok.push(`线上 sitemap：${locs.length} 条全部 200，loc 已是新地址`);
+  }
+
+  // docs 必须 404（仓库即部署产物，内部报告不得公开）
+  for (const p of ['/docs/qafield-技术体检-2026-12.md', '/docs/', '/docs/发布验收清单.md']) {
+    const r = await follow(`${REMOTE_BASE}${p}`);
+    if (r.status === 200) problems.push(`线上 ${p} 返回 200，内部文档被公开（必须 404，立刻回滚）`);
+    else ok.push(`线上 ${p} 返回 ${r.status}`);
+  }
+
+  // 两条旧地址必须 301 到新地址
+  for (const p of ['/app/Qafiled_App', '/app/Qafiled_App.html']) {
+    const r = await follow(`${REMOTE_BASE}${p}`);
+    const hop = r.chain[0] || {};
+    if (!(hop.status === 301 || hop.status === 308)) problems.push(`旧地址 ${p} 首跳状态 ${hop.status || '?'}，期望 301`);
+    if (r.final !== `${REMOTE_BASE}/app/Qafield_App` && r.final !== `${REMOTE_BASE}/app/Qafield_App/`) problems.push(`旧地址 ${p} 未跳到 /app/Qafield_App，最终为 ${r.final}`);
+    if (r.chain.length > 1) ok.push(`旧地址 ${p}：${r.chain.map((c) => c.status).join(' → ')} → ${r.final.replace(REMOTE_BASE, '')}`);
+  }
+
+  // 关键文件可访问
+  for (const p of ['/robots.txt', '/llms.txt', '/llms-full.txt', '/facts']) {
+    const r = await follow(`${REMOTE_BASE}${p}`);
+    if (r.status !== 200) problems.push(`线上 ${p} 返回 ${r.status || r.error}`);
+  }
+  const scriptR = await follow(`${REMOTE_BASE}/scripts/check-seo.mjs`);
+  ok.push(`线上 /scripts/check-seo.mjs 返回 ${scriptR.status}（仓库即产物，公开可接受）`);
+
+  ok.forEach(pass);
+  problems.forEach(fail);
+}
+
 /* ---------- 输出 ---------- */
-function main() {
-  if (!QUIET) console.log(`Qafield 自检 · ${ROOT}${GIT_OK ? '' : '（非 git 仓库，跳过 lastmod 校验）'}\n`);
+async function main() {
+  const REMOTE = process.argv.includes('--remote');
+  if (!QUIET) console.log(`Qafield 自检 · ${ROOT}${GIT_OK ? '' : '（非 git 仓库，跳过 lastmod 校验）'}${REMOTE ? ' · 含线上实测' : ''}\n`);
   checkLinks();
   checkJsonLd();
   checkMeta();
-  const bars = checkSitemap(FIX);
+  checkSitemap(FIX);
   checkCrawl();
   checkFacts();
+  checkArticleConsistency();
+  checkRetired();
   checkPerf();
+  if (REMOTE) await checkRemote();
 
   const line = (tag, t) => console.log(`${tag} ${t}`);
   if (!QUIET) {
