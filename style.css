@@ -403,6 +403,7 @@ footer {
 }
 
 .app-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: #fff;
@@ -1272,6 +1273,25 @@ details p {
 
 .app-card-content h3 a:hover {
     color: #007bff;
+}
+
+/* 技术资料卡片：整个卡片都能点开
+   用标题链接的伪元素铺满卡片，图片、说明文字、「阅读全文 →」都落在点击区内。
+   比把整张卡包进 <a> 更安全：不会产生嵌套链接，键盘 Tab 也仍能聚焦到一个链接。 */
+.app-card-content h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.app-card--doc {
+    cursor: pointer;
+}
+
+.app-card:focus-within {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
 }
 
 /* ===== GEO：事实页与文章日期 ===== */
