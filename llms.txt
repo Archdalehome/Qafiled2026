@@ -8,7 +8,7 @@
 - [技术交流](https://www.qafield.com/tech): 十篇技术资料，覆盖家具结构、表面处理、法规合规与抽检方法
 
 ## 应用
-- [我的检验助手](https://www.qafield.com/app/Qafiled_App): 免费家具检验工具，支持导出 JPG 报告
+- [我的检验助手](https://www.qafield.com/app/Qafield_App): 免费家具检验工具，支持导出 JPG 报告
 - [Varysheet](https://www.varysheet.com/): 无需下载安装的云端表格系统
 - [ISTA 跌落测试](https://ista-dorptest.qafield.com/): 按箱体尺寸与毛重查询跌落步骤
 - [Carton Mark 箱唛设计](https://cartonmarks.qafield.com/): 所见即所得的箱唛设计工具
