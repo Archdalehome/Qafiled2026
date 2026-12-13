@@ -144,6 +144,9 @@
                         </div>
                         <button type="submit">发送</button>
                     </form>
+                    <p class="form-fallback" style="margin-top:14px;font-size:14px;line-height:1.6;color:#666;">
+                        表单提交不成功？可直接写信给我们：<!--email_off--><a href="mailto:admin@support.qafield.com">admin@support.qafield.com</a><!--/email_off-->
+                    </p>
                 </div>
             </div>
             <script>
@@ -204,7 +207,7 @@
                             if (err && err.name === 'AbortError') {
                                 toast('发送超时，请检查网络后重试。', false);
                             } else {
-                                toast('发送失败，请稍后重试，或直接邮件至 support@qafield.com', false);
+                                toast('发送失败，请稍后重试，或直接写信至 admin@support.qafield.com', false);
                             }
                             console.error('询盘发送失败：', err);
                         }).finally(function () {
