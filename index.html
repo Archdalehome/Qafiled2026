@@ -138,71 +138,81 @@
                             <label for="message">留言</label>
                             <textarea id="message" name="message" rows="4" required></textarea>
                         </div>
+                        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+                            <label for="website">网站（请勿填写）</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
                         <button type="submit">发送</button>
                     </form>
                 </div>
             </div>
-            <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
             <script>
-                (function() {
-                    try {
-                        emailjs.init("HLbs9qc6BCnaZVw8u");
-                        console.log('EmailJS 初始化成功，当前环境:', window.location.hostname);
-                    } catch (error) {
-                        console.error('EmailJS 初始化失败:', error);
-                        const errorMessage = document.createElement('div');
-                        errorMessage.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: #f44336; color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;';
-                        errorMessage.textContent = 'EmailJS服务初始化失败，请稍后再试';
-                        document.body.appendChild(errorMessage);
-                        setTimeout(() => errorMessage.remove(), 5000);
-                    }
-                })();
+                (function () {
+                    var form = document.getElementById('inquiryForm');
+                    var button = form.querySelector('button[type="submit"]');
+                    var sending = false;
 
-                document.getElementById('inquiryForm').addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    const submitButton = e.target.querySelector('button[type="submit"]');
-                    submitButton.disabled = true;
-                    submitButton.textContent = '发送中...';
-
-                    const templateParams = {
-                        from_name: document.getElementById('name').value,
-                        from_email: document.getElementById('email').value,
-                        message: document.getElementById('message').value,
-                        to_email: 'sales@hanleidehome.com'
-                    };
-
-                    if (!emailjs) {
-                        const errorMessage = document.createElement('div');
-                        errorMessage.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #f44336; color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;';
-                        errorMessage.textContent = 'EmailJS服务未正确加载，请刷新页面后重试';
-                        document.body.appendChild(errorMessage);
-                        setTimeout(() => errorMessage.remove(), 3000);
-                        submitButton.disabled = false;
-                        submitButton.textContent = '发送';
-                        return;
+                    function toast(text, ok) {
+                        var el = document.createElement('div');
+                        el.setAttribute('role', 'status');
+                        el.style.cssText =
+                            'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); ' +
+                            'background-color: ' + (ok ? '#4CAF50' : '#f44336') + '; color: white; ' +
+                            'padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); ' +
+                            'z-index: 1000; max-width: 80vw; text-align: center;';
+                        el.textContent = text;
+                        document.body.appendChild(el);
+                        setTimeout(function () { el.remove(); }, ok ? 3000 : 5000);
                     }
 
-                    emailjs.send('service_ygcz5ga', 'template_smvljf6', templateParams)
-                        .then(function(response) {
-                            const successMessage = document.createElement('div');
-                            successMessage.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #4CAF50; color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;';
-                            successMessage.textContent = '消息发送成功！我们会尽快回复您。';
-                            document.body.appendChild(successMessage);
-                            setTimeout(() => successMessage.remove(), 3000);
-                            document.getElementById('inquiryForm').reset();
-                        })
-                        .catch(function(error) {
-                            const errorMessage = document.createElement('div');
-                            errorMessage.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #f44336; color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;';
-                            errorMessage.textContent = '发送失败：' + (error.text || '请检查网络连接后重试');
-                            document.body.appendChild(errorMessage);
-                            setTimeout(() => errorMessage.remove(), 3000);
-                        })
-                        .finally(function() {
-                            submitButton.disabled = false;
-                            submitButton.textContent = '发送';
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        if (sending) return;
+                        sending = true;
+                        button.disabled = true;
+                        button.textContent = '发送中...';
+
+                        var reset = function () {
+                            sending = false;
+                            button.disabled = false;
+                            button.textContent = '发送';
+                        };
+
+                        var controller = new AbortController();
+                        var timer = setTimeout(function () { controller.abort(); }, 20000);
+
+                        fetch('/api/contact', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                name: document.getElementById('name').value.trim(),
+                                email: document.getElementById('email').value.trim(),
+                                message: document.getElementById('message').value.trim(),
+                                website: document.getElementById('website').value
+                            }),
+                            signal: controller.signal
+                        }).then(function (res) {
+                            return res.json().catch(function () { return {}; }).then(function (body) {
+                                if (res.ok && body.ok) {
+                                    toast('消息发送成功！我们会尽快回复您。', true);
+                                    form.reset();
+                                } else {
+                                    throw new Error(body.error || ('HTTP ' + res.status));
+                                }
+                            });
+                        }).catch(function (err) {
+                            if (err && err.name === 'AbortError') {
+                                toast('发送超时，请检查网络后重试。', false);
+                            } else {
+                                toast('发送失败，请稍后重试，或直接邮件至 support@qafield.com', false);
+                            }
+                            console.error('询盘发送失败：', err);
+                        }).finally(function () {
+                            clearTimeout(timer);
+                            reset();
                         });
-                });
+                    });
+                })();
             </script>
         </section>
     </main>
