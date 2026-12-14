@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQL Sampling Explained: What AQL 2.5 Means | Qafield</title>
+    <meta name="description" content="AQL 2.5 explained for furniture buyers: lot size to sample size code letter, sample size and Ac/Re, a worked 800-piece example, defect classes and switching rules.">
+    <link rel="canonical" href="https://www.qafield.com/tech/aql-sampling-en">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.qafield.com/tech/aql-sampling">
+    <link rel="alternate" hreflang="en" href="https://www.qafield.com/tech/aql-sampling-en">
+    <link rel="alternate" hreflang="x-default" href="https://www.qafield.com/tech/aql-sampling">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Qafield">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="AQL Sampling Explained: What AQL 2.5 Means | Qafield">
+    <meta property="og:description" content="How AQL sampling works in furniture inspection: code letters, sample sizes, Ac/Re and a worked example.">
+    <meta property="og:url" content="https://www.qafield.com/tech/aql-sampling-en">
+    <meta property="og:image" content="https://www.qafield.com/images/tech/aql-cover.png">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/images/icon.jpg" type="image/jpeg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Qafield",
+  "alternateName": "Qafield 技术服务有限公司",
+  "url": "https://www.qafield.com/",
+  "logo": "https://www.qafield.com/images/qafield_logo.jpg",
+  "foundingDate": "2015",
+  "areaServed": [
+    "China mainland",
+    "Southeast Asia"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Qafield",
+  "url": "https://www.qafield.com/",
+  "inLanguage": "en"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "AQL sampling explained: what AQL 2.5 means in practice",
+  "description": "How AQL sampling works in furniture inspection: the three elements, defect classes, sample size code letters, Ac/Re and a worked example.",
+  "image": "https://www.qafield.com/images/tech/aql-cover.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "author": { "@type": "Organization", "name": "Qafield" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Qafield",
+    "url": "https://www.qafield.com/",
+    "logo": { "@type": "ImageObject", "url": "https://www.qafield.com/images/qafield_logo.jpg" }
+  },
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://www.qafield.com/tech/aql-sampling-en" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.qafield.com/index-en" },
+    { "@type": "ListItem", "position": 2, "name": "Technical notes", "item": "https://www.qafield.com/tech/aql-sampling-en" },
+    { "@type": "ListItem", "position": 3, "name": "AQL sampling explained", "item": "https://www.qafield.com/tech/aql-sampling-en" }
+  ]
+}
+</script>
+</head>
+<body>
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <div class="nav-menu-mobile" id="navMenuMobile">
+        <a href="/index-en#about-us" onclick="closeMobileMenu()">About</a>
+        <a href="/index-en#services" onclick="closeMobileMenu()">Services</a>
+        <a href="/index-en#contact-us" onclick="closeMobileMenu()">Contact</a>
+        <a href="/tech/aql-sampling" onclick="closeMobileMenu()">中文</a>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="/index-en"><img src="/images/qafield_logo.jpg" alt="Qafield"></a>
+                <a class="lang-switch" href="/tech/aql-sampling" hreflang="zh-CN" lang="zh-CN" title="中文版">中文</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/index-en#about-us">About</a></li>
+                <li><a href="/index-en#services">Services</a></li>
+                <li><a href="/index-en#contact-us">Contact</a></li>
+            </ul>
+            <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="article-main">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/index-en">Home</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">AQL sampling explained</span>
+        </nav>
+
+        <article class="article">
+            <h1>AQL sampling explained: what AQL 2.5 means in practice</h1>
+
+            <p class="article-meta">Published <time datetime="2026-12-14">2026-12-14</time> · Updated <time datetime="2026-12-14">2026-12-14</time></p>
+
+            <figure class="figure">
+                <a href="/images/tech/aql-cover.png" target="_blank" rel="noopener"><img src="/images/tech/aql-cover.png" alt="AQL three-step lookup: lot size, code letter, sampling plan" loading="lazy"></a>
+                <figcaption>The three-step lookup: lot size → code letter → sampling plan<span class="figure-zoom">Click for full size</span></figcaption>
+            </figure>
+
+            <p class="article-note">AQL stands for Acceptable Quality Limit (also written Acceptable Quality Level). It is the international counting-inspection standard behind ISO 2859-1 and ANSI/ASQ Z1.4. This page explains how it is actually applied on a furniture inspection, without the acronym soup.</p>
+
+            <section class="test-section">
+                <h2>1. What AQL actually means</h2>
+                <p>The formal definition: the worst tolerable process average that, when a continuing series of lots is submitted for acceptance sampling, is considered acceptable.</p>
+                <p>In plain terms, AQL is a quality floor agreed between buyer and supplier before production. It is <strong>not</strong> a per-batch defect allowance.</p>
+                <ul>
+                    <li>It does not say "up to 2.5% of the goods may be defective".</li>
+                    <li>It says: if the supplier's long-run average defect rate stays below 2.5%, then the large majority of submitted lots will pass inspection.</li>
+                    <li>Once a lot is clearly worse than that level, the chance of rejection rises steeply.</li>
+                </ul>
+                <p>This is the single most common misunderstanding. AQL 2.5 is a statement about the process, not a licence to ship 2.5% rejects.</p>
+                <p>The smaller the AQL number, the stricter the requirement: AQL 4.0 is looser than 2.5, which is looser than 1.0, which is looser than 0.65.</p>
+            </section>
+
+            <section class="test-section">
+                <h2>2. The three elements every inspection order needs</h2>
+                <p>An AQL instruction is meaningless unless all three parts are written down:</p>
+                <ol>
+                    <li><strong>Lot size</strong> — the number of units in the batch being inspected.</li>
+                    <li><strong>Inspection level</strong> — decides how large the sample is relative to the lot. General Inspection Level II is the default; Level I is used when inspection cost is high or quality has been stable; Level III is used when risk is high.</li>
+                    <li><strong>AQL value</strong> — the agreed limit, usually stated per defect class.</li>
+                </ol>
+            </section>
+
+            <section class="test-section">
+                <h2>3. Defect classes</h2>
+                <p>Defects are graded by severity, and each class gets its own AQL. Typical practice:</p>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr><th>Class</th><th>Definition</th><th>Common AQL</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>A — critical</td><td>Safety hazard, regulatory breach, total loss of function</td><td>0 — zero tolerance</td></tr>
+                            <tr><td>B — major</td><td>Function or main performance fails, seriously affects use</td><td>0.65 / 1.0 / 2.5</td></tr>
+                            <tr><td>C — minor</td><td>Appearance or finish flaw, does not affect use</td><td>2.5 / 4.0 / 6.5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The exact numbers belong in the contract or quality agreement, not in a verbal agreement on the factory floor.</p>
+            </section>
+
+            <section class="test-section">
+                <h2>4. How the lookup works</h2>
+                <p>Three steps, in this order:</p>
+                <ol>
+                    <li><strong>Lot size + inspection level → sample size code letter</strong> (A to R).</li>
+                    <li><strong>Code letter → sample size (n)</strong>.</li>
+                    <li><strong>Code letter + AQL → acceptance number (Ac) and rejection number (Re)</strong>.</li>
+                </ol>
+                <p>If the code letter and AQL intersect at an arrow, follow the arrow to the first Ac/Re pair and read the sample size from that row — do not compute a ratio. The sample size never comes from a percentage of the lot; that is the mistake the whole standard exists to avoid.</p>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr><th>Lot size</th><th>Level I</th><th>Level II</th><th>Level III</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>2 – 8</td><td>A</td><td>A</td><td>B</td></tr>
+                            <tr><td>9 – 15</td><td>A</td><td>B</td><td>C</td></tr>
+                            <tr><td>16 – 25</td><td>B</td><td>C</td><td>D</td></tr>
+                            <tr><td>26 – 50</td><td>C</td><td>D</td><td>E</td></tr>
+                            <tr><td>51 – 90</td><td>C</td><td>E</td><td>F</td></tr>
+                            <tr><td>91 – 150</td><td>D</td><td>F</td><td>G</td></tr>
+                            <tr><td>151 – 280</td><td>E</td><td>G</td><td>H</td></tr>
+                            <tr><td>281 – 500</td><td>F</td><td>H</td><td>J</td></tr>
+                            <tr><td>501 – 1,200</td><td>G</td><td>J</td><td>K</td></tr>
+                            <tr><td>1,201 – 3,200</td><td>H</td><td>K</td><td>L</td></tr>
+                            <tr><td>3,201 – 10,000</td><td>J</td><td>L</td><td>M</td></tr>
+                            <tr><td>10,001 – 35,000</td><td>K</td><td>M</td><td>N</td></tr>
+                            <tr><td>35,001 – 150,000</td><td>L</td><td>N</td><td>P</td></tr>
+                            <tr><td>150,001 – 500,000</td><td>M</td><td>P</td><td>Q</td></tr>
+                            <tr><td>500,001 and over</td><td>N</td><td>Q</td><td>R</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="test-section">
+                <h2>5. Worked example</h2>
+                <p>An order of <strong>800 chairs</strong>, General Inspection Level II, AQL 2.5 for major defects:</p>
+                <ol>
+                    <li>800 units sits in the 501 – 1,200 band.</li>
+                    <li>Level II gives code letter <strong>J</strong>.</li>
+                    <li>Code J means a sample of <strong>80 units</strong>.</li>
+                    <li>With AQL 2.5, code J gives <strong>Ac 5 / Re 6</strong>.</li>
+                </ol>
+                <p>So the inspector pulls 80 chairs at random. Five or fewer defective pieces: the lot passes. Six or more: the lot is rejected. Note that a rejection is about the lot, not about those six chairs.</p>
+            </section>
+
+            <section class="test-section">
+                <h2>6. Accept, reject, and what happens next</h2>
+                <ul>
+                    <li>Rejected lots can be 100% sorted, reworked, downgraded or scrapped.</li>
+                    <li>After sorting, the lot may be resubmitted — normally under tightened inspection.</li>
+                    <li>The switching rules are the part most factories ignore: five consecutive rejected lots (or two within five) force tightened inspection; five consecutive accepted lots under tightened inspection return you to normal; reduced inspection requires a switching score of 30 or more plus a stable process and the buyer's approval.</li>
+                </ul>
+                <p>Skipping the switching rules means the inspection plan never reacts to a worsening process — which defeats the purpose of using AQL at all.</p>
+            </section>
+
+            <section class="test-section">
+                <h2>7. Six mistakes we see on real inspections</h2>
+                <ol>
+                    <li>Treating AQL 2.5 as "2.5% rejects allowed".</li>
+                    <li>Stating an AQL number without the inspection level — the plan is undefined.</li>
+                    <li>Sampling conveniently: top cartons only, best-looking pieces only.</li>
+                    <li>Running normal inspection forever, never tightening.</li>
+                    <li>Applying one AQL to critical, major and minor defects.</li>
+                    <li>Sizing the sample as a percentage of the lot instead of using the code letter.</li>
+                </ol>
+            </section>
+
+            <aside class="related">
+                <h2>Related notes</h2>
+                <p><a href="/tech/bs5852-fire-safety-en">BS 5852 fire safety</a> · <a href="/tech/astm-f2057-tip-over-en">ASTM F2057 tip-over test</a></p>
+                <p class="related-service">Need this applied to a shipment? <a href="/index-en#contact-us">Talk to us</a></p>
+                <p class="related-back"><a href="/index-en">← Back to home</a></p>
+            </aside>
+
+            <p class="disclaimer">This page summarises a technical standard for training and client communication. It is not a test report or a certification.</p>
+        </article>
+    </main>
+
+    <footer>
+        <p>Qafield Technical Services <span id="year"></span>. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+    <script>
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const navMenuMobile = document.getElementById('navMenuMobile');
+        const navOverlay = document.getElementById('navOverlay');
+        function toggleMobileMenu() {
+            hamburgerBtn.classList.toggle('open');
+            navMenuMobile.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+            document.body.style.overflow = navMenuMobile.classList.contains('active') ? 'hidden' : '';
+        }
+        function closeMobileMenu() {
+            hamburgerBtn.classList.remove('open');
+            navMenuMobile.classList.remove('active');
+            navOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        hamburgerBtn.addEventListener('click', toggleMobileMenu);
+        navOverlay.addEventListener('click', closeMobileMenu);
+    </script>
+</body>
+</html>

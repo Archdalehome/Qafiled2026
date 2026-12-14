@@ -26,6 +26,11 @@
 - [欧盟 PPWR 包装法规要点](https://www.qafield.com/tech/eu-ppwr): 时间节点、处罚线与 DoC/TD 文件规则
 - [AQL 抽检标准：定义、执行与避坑](https://www.qafield.com/tech/aql-sampling): 三要素、查表流程、转移规则与常见误区
 
+## English
+- [AQL sampling explained](https://www.qafield.com/tech/aql-sampling-en): what AQL 2.5 means, code letters, Ac/Re and switching rules
+- [BS 5852 fire safety](https://www.qafield.com/tech/bs5852-fire-safety-en): ignition sources, cover and filling test paths, UK fire labels
+- [ASTM F2057 tip-over test](https://www.qafield.com/tech/astm-f2057-tip-over-en): CSU thresholds, three performance tests, interlock rules
+
 ## 其他
 - [事实页](https://www.qafield.com/facts): 可被引用的公司事实清单
 - [英文首页](https://www.qafield.com/index-en): 面向海外买家的英文页面，介绍产品开发、采购代理与质量检验服务

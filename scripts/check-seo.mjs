@@ -432,7 +432,7 @@ function checkFacts() {
   }
 
   // 技术资料页数量与 tech.html 卡片是否一一对应
-  const techPages = HTMLS.filter((h) => rel(h).startsWith('tech/')).length;
+  const techPages = HTMLS.filter((h) => rel(h).startsWith('tech/') && !/-en\.html$/.test(rel(h))).length;
   if (techPages !== techLinks.size) problems.push(`tech/ 下实际 ${techPages} 篇，tech.html 只链了 ${techLinks.size} 篇`);
   if (llms && !llms.includes(`${cn[techLinks.size]}篇技术资料`)) warn(`llms.txt 的资料数表述与 tech.html 的 ${techLinks.size} 篇可能不一致`);
 
