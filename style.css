@@ -272,6 +272,11 @@ footer {
     margin-top: 40px;
 }
 
+footer a {
+    color: #fff;
+    text-decoration: underline;
+}
+
 /* 替换语言切换器为右侧加号图标按钮 */
 .menu-toggle {
     width: 36px;
