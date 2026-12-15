@@ -10,6 +10,13 @@ body {
     background-color: #f0f0f0; /* 背景图未加载时的兜底色 */
 }
 
+/* 移动端取消 fixed 背景：iOS Safari 不支持 background-attachment: fixed，且会在滚动时反复重绘 */
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+    }
+}
+
 /* Header Styles */
 header {
     background-color: #333;
@@ -40,6 +47,7 @@ nav {
 
 .logo img {
     height: 32px;
+    width: auto;
     filter: none;
 }
 
