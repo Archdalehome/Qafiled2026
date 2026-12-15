@@ -26,11 +26,18 @@
 - [欧盟 PPWR 包装法规要点](https://www.qafield.com/tech/eu-ppwr): 时间节点、处罚线与 DoC/TD 文件规则
 - [AQL 抽检标准：定义、执行与避坑](https://www.qafield.com/tech/aql-sampling): 三要素、查表流程、转移规则与常见误区
 
-## English
+## English services
+- [Services for overseas furniture buyers](https://www.qafield.com/services-en): supplier development, product development, sourcing representation and quality control for buyers working with factories in China mainland and Southeast Asia
+- [Supplier development](https://www.qafield.com/services-en#supplier-development): factory assessment, supplier qualification, comparative quotations and training for factory teams
+- [Product development](https://www.qafield.com/services-en#product-development): construction and material specification, drawings, cost breakdown, packaging and the applicable test standard, from concept to pilot production
+- [Sourcing representative](https://www.qafield.com/services-en#sourcing-representative): factory identification and qualification, comparative quotations, sample management and pre-production confirmation, production follow-up
+- [Quality control](https://www.qafield.com/services-en#quality-control): pre-production, during-production and pre-shipment inspection based on AQL sampling plans, checklists and market-specific test plans (BS 5852, ASTM F2057, EU PPWR, FSC/EUDR)
+- [English home](https://www.qafield.com/index-en): Qafield for overseas brands, importers and retailers — supplier development, product development, sourcing representation and quality control in China and Southeast Asia
+
+## English technical notes
 - [AQL sampling explained](https://www.qafield.com/tech/aql-sampling-en): what AQL 2.5 means, code letters, Ac/Re and switching rules
 - [BS 5852 fire safety](https://www.qafield.com/tech/bs5852-fire-safety-en): ignition sources, cover and filling test paths, UK fire labels
 - [ASTM F2057 tip-over test](https://www.qafield.com/tech/astm-f2057-tip-over-en): CSU thresholds, three performance tests, interlock rules
 
 ## 其他
 - [事实页](https://www.qafield.com/facts): 可被引用的公司事实清单
-- [英文首页](https://www.qafield.com/index-en): 面向海外买家的英文页面，介绍产品开发、采购代理与质量检验服务
